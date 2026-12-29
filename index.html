@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>AI繪圖實務｜畫廊展廳</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700;900&family=Noto+Sans+TC:wght@400;500;700;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --wall:#eceae6; --wall2:#f7f5f0; --ink:#1a1d24; --muted:#6b6f78; --line:#d8d2c6;
+  --brass:#b08a3e; --brass2:#d9b96a; --red:#c8402a; --teal:#176b6b; --navy:#1e2a4a;
+  --card:#fff; --shadow:0 18px 40px rgba(26,29,36,.16);
+}
+@media (prefers-color-scheme:dark){
+  :root{--wall:#14161c;--wall2:#1b1e27;--ink:#f0eadc;--muted:#a7a294;--line:#333744;--card:#222633;--shadow:0 18px 40px rgba(0,0,0,.5)}
+}
+*{box-sizing:border-box} html{scroll-behavior:smooth}
+body{margin:0;background:var(--wall);color:var(--ink);font-family:"Noto Sans TC",system-ui,sans-serif;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button{font:inherit;cursor:pointer;min-height:40px}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+/* entrance */
+.entrance{padding:34px 0 8px;text-align:center;position:relative}
+.entrance::before{content:"";position:absolute;inset:0;background:radial-gradient(600px 260px at 50% -40px,rgba(217,185,106,.35),transparent 70%);pointer-events:none}
+.eyebrow{letter-spacing:.35em;font-size:12px;color:var(--brass);font-weight:700}
+h1{font-family:"Noto Serif TC",serif;font-size:clamp(38px,7vw,72px);margin:10px 0 4px;line-height:1.05;font-weight:900}
+h1 em{font-style:normal;color:var(--red)}
+.sub{color:var(--muted);max-width:640px;margin:10px auto;line-height:1.8}
+.ticket{display:inline-flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:16px 0 6px}
+.ticket span{background:var(--card);border:1px dashed var(--brass);border-radius:999px;padding:8px 16px;font-size:13px;font-weight:700}
+/* floor plan */
+.plan{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;margin:26px 0;box-shadow:var(--shadow)}
+.plan h2,.room-head h2{font-family:"Noto Serif TC",serif;margin:0}
+.plan-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+@media(max-width:700px){.plan-grid{grid-template-columns:repeat(2,1fr)}}
+.plan-room{text-align:left;border:2px solid var(--line);background:var(--wall2);border-radius:14px;padding:16px;color:var(--ink);position:relative;transition:.2s}
+.plan-room:hover{border-color:var(--brass);transform:translateY(-2px)}
+.plan-room .no{font-family:"DM Mono",monospace;color:var(--brass);font-weight:700}
+.plan-room b{display:block;font-family:"Noto Serif TC",serif;font-size:20px;margin:4px 0}
+.plan-room small{color:var(--muted);line-height:1.6;display:block}
+.plan-room .stampdot{position:absolute;top:12px;right:12px;width:30px;height:30px;border-radius:50%;border:2px dashed var(--line);display:grid;place-items:center;font-size:14px;color:transparent}
+.plan-room.done .stampdot{border-color:var(--red);color:var(--red);transform:rotate(-12deg);font-weight:900}
+/* sticky nav */
+nav{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--wall) 88%,transparent);backdrop-filter:blur(12px);border-block:1px solid var(--line)}
+nav .wrap{display:flex;gap:8px;flex-wrap:wrap;padding-block:10px}
+nav a{flex:0 0 auto;text-decoration:none;padding:10px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:14px;min-height:40px;display:flex;align-items:center}
+nav a:hover{border-color:var(--brass)}
+.passport{margin-left:auto;flex:0 0 auto;display:flex;align-items:center;gap:8px;font-weight:900;color:var(--red);padding:0 6px}
+/* rooms */
+.room{padding:52px 0 10px;scroll-margin-top:70px}
+.room-head{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;border-bottom:3px double var(--brass);padding-bottom:14px}
+.room-no{font-family:"DM Mono",monospace;font-size:44px;color:transparent;-webkit-text-stroke:1.5px var(--brass);line-height:1;font-weight:700}
+.room-head h2{font-size:clamp(28px,4.5vw,42px)}
+.room-head p{margin:4px 0 0;color:var(--muted);line-height:1.7;max-width:620px}
+.room-tag{margin-left:auto;background:var(--navy);color:#f3e9cf;padding:8px 14px;border-radius:6px;font-size:13px;font-weight:700}
+@media(prefers-color-scheme:dark){.room-tag{background:#2c3a63}}
+.wall{margin-top:26px;border-radius:18px;padding:34px 26px 26px;position:relative;overflow:hidden}
+.wall::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 118px,rgba(0,0,0,.05) 118px 120px);pointer-events:none}
+.wall::after{content:"";position:absolute;left:0;right:0;bottom:0;height:14px;background:rgba(0,0,0,.18)}
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;position:relative;z-index:1}
+@media(max-width:860px){.gallery{grid-template-columns:1fr;max-width:460px;margin:0 auto}}
+.frame-wrap{text-align:center}
+.spot{width:70%;height:46px;margin:0 auto;background:radial-gradient(50% 100% at 50% 0,rgba(255,236,180,.75),transparent 70%);clip-path:polygon(42% 0,58% 0,100% 100%,0 100%)}
+.frame{display:block;width:100%;padding:12px;background:linear-gradient(145deg,#8a6528,#d9b96a 30%,#7a551f 55%,#e6cb85 80%,#8a6528);border:none;border-radius:4px;box-shadow:0 16px 30px rgba(0,0,0,.35);transition:.25s;position:relative}
+.frame:hover{transform:translateY(-4px) rotate(-.4deg)}
+.frame .mat{background:#f8f4ea;padding:10px}
+.frame svg{display:block;width:100%;aspect-ratio:4/3}
+.frame .seen{position:absolute;top:-12px;right:-8px;background:var(--red);color:#fff;font-size:12px;font-weight:900;padding:6px 10px;border-radius:999px;transform:rotate(8deg);display:none;z-index:2}
+.frame-wrap.viewed .seen{display:block}
+.label{background:#f8f4ea;color:#22252d;display:inline-block;margin-top:16px;padding:10px 18px;border-radius:3px;box-shadow:0 4px 12px rgba(0,0,0,.18);text-align:left;max-width:92%}
+.label b{font-family:"Noto Serif TC",serif;font-size:17px}
+.label small{display:block;color:#6b6f78;margin-top:2px;line-height:1.6}
+/* exhibit interactive */
+.exhibit{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;margin-top:26px;box-shadow:var(--shadow)}
+.exhibit h3{font-family:"Noto Serif TC",serif;font-size:23px;margin:0 0 6px}
+.exhibit h3 span{color:var(--red)}
+.exhibit p{color:var(--muted);line-height:1.8;margin:6px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip{border:1.5px solid var(--line);background:var(--wall2);color:var(--ink);border-radius:999px;padding:9px 16px;font-weight:700}
+.chip.on{background:var(--navy);color:#f3e9cf;border-color:var(--navy)}
+@media(prefers-color-scheme:dark){.chip.on{background:var(--brass);color:#1a1d24;border-color:var(--brass)}}
+.prompt-out{background:#171a22;color:#f3e9cf;border-radius:12px;padding:16px;font-family:"DM Mono",monospace;line-height:1.8;word-break:break-word;min-height:64px}
+.btn{background:var(--red);color:#fff;border:none;border-radius:999px;padding:11px 22px;font-weight:900}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn:active{transform:scale(.97)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+input[type=range]{width:100%;accent-color:var(--red);height:36px}
+select,input[type=text]{min-height:44px;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--wall2);color:var(--ink);font:inherit}
+table{width:100%;border-collapse:collapse;margin-top:14px;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:11px 8px;text-align:left;line-height:1.6;vertical-align:top}
+th{font-family:"Noto Serif TC",serif}
+@media(max-width:640px){table,thead,tbody,tr,th,td{display:block}thead{display:none}tr{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:10px}td{border:none;padding:5px 0}td::before{content:attr(data-k) "：";font-weight:900;color:var(--brass)}}
+.demo-canvas{border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.demo-canvas svg{display:block;width:100%}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;text-align:center;font-size:12px;font-weight:700;color:var(--muted);margin-top:6px}
+@media(max-width:640px){.steps{font-size:11px}}
+/* modal */
+.overlay{position:fixed;inset:0;background:rgba(10,11,16,.72);backdrop-filter:blur(6px);z-index:80;display:none;align-items:flex-end;justify-content:center}
+.overlay.open{display:flex}
+.sheet{background:var(--wall2);color:var(--ink);width:min(880px,100%);max-height:92dvh;overflow:auto;border-radius:22px 22px 0 0;padding:26px;animation:up .28s ease}
+@media(min-width:760px){.overlay{align-items:center;padding:24px}.sheet{border-radius:22px}}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sheet-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+@media(max-width:700px){.sheet-grid{grid-template-columns:1fr}}
+.sheet h3{font-family:"Noto Serif TC",serif;font-size:30px;margin:4px 0}
+.sheet .meta{color:var(--muted)}
+.sheet h4{margin:20px 0 6px;color:var(--brass);letter-spacing:.12em;font-size:13px}
+.sheet p,.sheet li{line-height:1.85;color:color-mix(in srgb,var(--ink) 88%,transparent)}
+.close{float:right;border:1px solid var(--line);background:var(--card);color:var(--ink);width:44px;height:44px;border-radius:50%;font-size:18px}
+.task{background:color-mix(in srgb,var(--brass) 14%,var(--card));border:1px dashed var(--brass);border-radius:12px;padding:14px 16px;line-height:1.8}
+/* passport finale */
+.finale{margin:60px 0 70px;background:var(--navy);color:#f3e9cf;border-radius:22px;padding:34px 26px;text-align:center}
+.finale h2{font-family:"Noto Serif TC",serif;font-size:clamp(26px,4vw,38px);margin:0 0 8px}
+.finale p{color:#c9c2ab;line-height:1.8;max-width:620px;margin:8px auto}
+.stamps{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin:24px 0}
+.stamp{width:96px;height:96px;border-radius:50%;border:2.5px dashed #6d7899;display:grid;place-items:center;text-align:center;font-size:12px;font-weight:900;line-height:1.5;color:#8b96b8;padding:8px;transition:.3s}
+.stamp.got{border:3px solid var(--red);color:#ff9a86;transform:rotate(-10deg) scale(1.05);background:rgba(200,64,42,.12)}
+.checklist{list-style:none;padding:0;margin:14px 0;display:grid;gap:10px}
+.checklist li{display:flex;gap:12px;align-items:flex-start;line-height:1.75;background:var(--wall2);border:1px solid var(--line);border-radius:12px;padding:13px 16px}
+.checklist li::before{content:"◇";color:var(--red);font-weight:900}
+.toast{position:fixed;left:50%;bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translate(-50%,80px);background:var(--ink);color:var(--wall2);padding:13px 22px;border-radius:999px;font-weight:800;z-index:100;transition:.3s;box-shadow:var(--shadow);max-width:90vw;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="entrance wrap">
+  <div class="eyebrow">GALLERY TOUR · 導覽手冊</div>
+  <h1>AI 繪圖<em>實務</em></h1>
+  <p class="sub">歡迎入館。這不是一本課本，是一座畫廊：六個展間、十八件作品。每件作品點開都有解說、提示詞拆解與一件練習——逛完一間，集一枚導覽章。</p>
+  <div class="ticket"><span>入場免費</span><span>6 個展間</span><span>18 件作品</span><span>6 個互動展品</span><span>集滿 6 枚導覽章</span></div>
+
+  <section class="plan" aria-label="展廳平面圖">
+    <h2>展廳平面圖</h2>
+    <p style="color:var(--muted);margin:6px 0 0;line-height:1.7">建議依序參觀：先懂原理，再學說話（提示詞），然後控制風格與細節，最後把作品做成專題。點任一展間直接前往。</p>
+    <div class="plan-grid" id="planGrid"></div>
+  </section>
+</header>
+
+<nav><div class="wrap" id="navBar"></div></nav>
+
+<main class="wrap" id="rooms"></main>
+
+<section class="wrap">
+  <div class="finale">
+    <h2>導覽護照</h2>
+    <p id="finaleText">看完一個展間的 3 件作品，該間的章就會蓋上。集滿六枚，你就走完了從「看懂 AI 繪圖」到「做出自己的系列作品」的完整路線。</p>
+    <div class="stamps" id="stamps"></div>
+    <div class="row" style="justify-content:center">
+      <button class="btn" id="copyPlanBtn">複製我的參觀紀錄</button>
+      <a href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false" style="color:#f3e9cf;font-weight:800;padding:11px 8px">回到入口 ↑</a>
+    </div>
+  </div>
+</section>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true">
+  <div class="sheet" id="sheet"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- artwork generator: procedural gallery paintings ---------- */
+var SIL={
+ lighthouse:'<path d="M185 300 L196 150 L214 150 L225 300 Z"/><rect x="190" y="128" width="30" height="24"/><path d="M186 128 L205 108 L224 128 Z"/><path d="M220 140 L320 105 L320 165 Z" opacity=".35"/>',
+ cat:'<ellipse cx="205" cy="248" rx="62" ry="46"/><circle cx="205" cy="182" r="42"/><path d="M172 158 L160 112 L196 140 Z"/><path d="M238 158 L250 112 L214 140 Z"/><path d="M262 262 Q330 250 322 190 Q318 160 296 158" fill="none" stroke-width="16" stroke-linecap="round"/>',
+ pagoda:'<path d="M205 78 L262 118 L148 118 Z"/><rect x="176" y="118" width="58" height="34"/><path d="M205 132 L272 176 L138 176 Z"/><rect x="168" y="176" width="74" height="38"/><path d="M205 194 L286 244 L124 244 Z"/><rect x="160" y="244" width="90" height="56"/>',
+ whale:'<path d="M70 210 Q150 140 260 168 Q340 188 352 150 L368 205 Q330 258 220 262 Q110 264 70 210 Z"/><circle cx="130" cy="205" r="7" fill="#fff"/><path d="M205 140 Q195 105 168 92 M215 140 Q218 102 244 88 M210 140 Q210 100 210 82" fill="none" stroke-width="7" stroke-linecap="round"/>',
+ robot:'<rect x="150" y="120" width="110" height="92" rx="18"/><circle cx="182" cy="160" r="12" fill="#ffe9a8"/><circle cx="228" cy="160" r="12" fill="#ffe9a8"/><rect x="184" y="188" width="42" height="8" rx="4" fill="#ffe9a8"/><path d="M205 120 L205 88" stroke-width="8" stroke-linecap="round"/><circle cx="205" cy="80" r="10"/><rect x="168" y="220" width="74" height="70" rx="14"/><path d="M168 238 L118 282 M242 238 L292 282" stroke-width="18" stroke-linecap="round" fill="none"/>',
+ flower:'<path d="M205 300 Q198 220 205 168" fill="none" stroke-width="10" stroke-linecap="round"/><path d="M205 248 Q150 240 132 196 Q186 198 205 248 Z"/><circle cx="205" cy="118" r="26" fill="#ffe9a8"/><g><ellipse cx="205" cy="66" rx="20" ry="34"/><ellipse cx="205" cy="170" rx="20" ry="34"/><ellipse cx="153" cy="118" rx="34" ry="20"/><ellipse cx="257" cy="118" rx="34" ry="20"/><ellipse cx="168" cy="81" rx="30" ry="18" transform="rotate(-45 168 81)"/><ellipse cx="242" cy="155" rx="30" ry="18" transform="rotate(-45 242 155)"/><ellipse cx="242" cy="81" rx="30" ry="18" transform="rotate(45 242 81)"/><ellipse cx="168" cy="155" rx="30" ry="18" transform="rotate(45 168 155)"/></g>',
+ city:'<rect x="60" y="160" width="52" height="140"/><rect x="122" y="105" width="60" height="195"/><rect x="192" y="140" width="48" height="160"/><rect x="250" y="82" width="56" height="218"/><rect x="314" y="170" width="46" height="130"/><g fill="#ffe9a8"><rect x="76" y="182" width="9" height="12"/><rect x="94" y="214" width="9" height="12"/><rect x="140" y="132" width="9" height="12"/><rect x="158" y="172" width="9" height="12"/><rect x="140" y="222" width="9" height="12"/><rect x="206" y="170" width="9" height="12"/><rect x="266" y="112" width="9" height="12"/><rect x="284" y="158" width="9" height="12"/><rect x="266" y="212" width="9" height="12"/><rect x="328" y="200" width="9" height="12"/></g>',
+ boat:'<path d="M110 248 L300 248 L268 292 L142 292 Z"/><path d="M205 248 L205 110" stroke-width="8" stroke-linecap="round"/><path d="M214 118 L214 238 L288 238 Z"/><path d="M196 140 L196 238 L132 238 Z" opacity=".75"/>',
+ mountain:'<path d="M20 300 L150 130 L225 222 L285 150 L390 300 Z"/><path d="M150 130 L178 166 L150 182 L124 164 Z" fill="#fff" opacity=".9"/><path d="M285 150 L306 178 L285 190 L266 176 Z" fill="#fff" opacity=".85"/>',
+ portrait:'<circle cx="205" cy="138" r="56"/><path d="M118 300 Q128 216 205 210 Q282 216 292 300 Z"/><path d="M149 132 Q150 66 205 62 Q262 66 261 136 Q240 96 205 96 Q170 96 149 132 Z"/>',
+ bird:'<path d="M96 218 Q170 128 268 128 Q226 160 238 196 Q300 176 336 196 Q272 268 176 258 Q118 252 96 218 Z"/><circle cx="262" cy="152" r="7" fill="#fff"/><path d="M282 146 L322 158 L284 172 Z"/>',
+ astronaut:'<circle cx="205" cy="128" r="58"/><circle cx="205" cy="128" r="42" fill="#bfe3f2"/><path d="M150 300 Q156 200 205 196 Q254 200 260 300 Z"/><rect x="182" y="226" width="46" height="36" rx="8" fill="#ffe9a8"/><path d="M152 222 L104 268 M258 222 L306 176" stroke-width="20" stroke-linecap="round" fill="none"/>'
+};
+function art(w,uid){
+  var p=w.pal;
+  return '<svg viewBox="0 0 410 300" role="img" aria-label="'+w.title+'">'
+  +'<defs><linearGradient id="g'+uid+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+p[0]+'"/><stop offset="1" stop-color="'+p[1]+'"/></linearGradient></defs>'
+  +'<rect width="410" height="300" fill="url(#g'+uid+')"/>'
+  +'<circle cx="'+w.sun[0]+'" cy="'+w.sun[1]+'" r="'+w.sun[2]+'" fill="'+p[3]+'" opacity=".92"/>'
+  +'<path d="M0 238 Q90 196 180 228 T410 218 L410 300 L0 300 Z" fill="'+p[2]+'" opacity=".55"/>'
+  +'<path d="M0 268 Q110 232 220 258 T410 252 L410 300 L0 300 Z" fill="'+p[2]+'" opacity=".8"/>'
+  +'<g fill="'+p[2]+'" stroke="'+p[2]+'">'+SIL[w.scene]+'</g></svg>';
+}
+
+/* ---------- course data: 6 rooms x 3 works ---------- */
+var ROOMS=[
+{id:"r1",no:"01",name:"基礎概念廳",en:"FOUNDATIONS",wall:"#e9e2d2",tag:"先看懂，再動手",desc:"AI 繪圖不是「電腦自己想像」，而是從雜訊中一步步還原出符合文字描述的圖像。這間展廳回答三件事：它怎麼運作、有哪些工具、哪些事不能做。",
+ works:[
+  {title:"從雜訊中醒來",tool:"擴散模型 Diffusion",scene:"lighthouse",pal:["#2b3a67","#e8906f","#1c2440","#ffd9a0"],sun:[318,72,34],
+   learn:"擴散模型先學會「把圖片一步步加雜訊到全是雪花」，生成時反過來：從隨機雜訊出發，依提示詞的引導逐步去噪，圖像就像在暗房裡慢慢顯影。理解這點，你就懂為什麼同一句提示詞每次結果不同（起點雜訊不同），也懂為什麼「種子 seed」能重現同一張圖。",
+   prompt:"a lighthouse at dusk, warm light, sea mist --seed 42",
+   parts:["主體：lighthouse","情境：at dusk, sea mist","種子：--seed 42 固定隨機起點"],
+   task:"用任一 AI 繪圖工具輸入同一句提示詞跑 4 次，比較差異；再固定 seed 跑一次，確認能重現。寫下你觀察到的規律。"},
+  {title:"工具櫥窗",tool:"主流工具比較",scene:"city",pal:["#173f5f","#3f8ea6","#10283d","#ffe9a8"],sun:[70,64,28],
+   learn:"工具沒有絕對最好，只有適不適合。Midjourney 美感強、風格一致，適合概念與氛圍；DALL·E／ChatGPT 圖片理解語意、改圖對話方便；Stable Diffusion 開源可本機跑、可裝 ControlNet 與 LoRA，控制力最強；即夢、Leonardo 則在中文提示與角色一致性上好上手。選工具先看：要美感、要控制、還是要速度。",
+   prompt:"同一句提示詞，在兩個工具各跑一次比較",
+   parts:["比較維度：美感","比較維度：提示詞理解","比較維度：可控性與成本"],
+   task:"挑一句提示詞，在兩個不同工具各生成一張，記錄：哪張更貼近你的想像？哪個工具改起來更快？"},
+  {title:"版權紅線",tool:"倫理與授權",scene:"portrait",pal:["#5b2a3c","#c96f4a","#331824","#f2c894"],sun:[330,66,26],
+   learn:"三條紅線要記住：一、商用前確認工具的授權條款（免費版常有限制）；二、不要直接模仿在世藝術家的具名風格去販售，也不要生成名人、商標的冒充圖；三、公開發布 AI 圖像時主動標示。課堂與展覽使用時，把提示詞與工具名稱一起留檔，就是最好的出處說明。",
+   prompt:"original character design, not based on any existing IP",
+   parts:["原創宣告：original character","避開 IP：not based on existing IP","發布時標示 AI 生成"],
+   task:"找一張你最近生成的圖，查該工具的商用條款，判斷：能不能印成商品賣？把依據寫成三句話。"}
+ ]},
+{id:"r2",no:"02",name:"提示詞工坊",en:"PROMPT CRAFT",wall:"#dce8e2",tag:"學會跟 AI 說話",desc:"提示詞就是你的畫筆。寫得好不是寫得長，而是結構清楚：主體、風格、構圖、光影、參數，五個零件組裝起來，AI 才知道你要什麼。",
+ works:[
+  {title:"五零件組裝圖",tool:"提示詞結構",scene:"cat",pal:["#274156","#7fb069","#16283a","#ffe9a8"],sun:[66,62,30],
+   learn:"萬用結構：主體（畫什麼）＋細節（長什麼樣）＋風格（用什麼畫法）＋構圖（怎麼取景）＋光影（什麼氛圍）＋參數（比例、版本）。順序越前面權重越高，所以主體永遠放第一。與其寫十個形容詞，不如把五個零件各寫準一個。",
+   prompt:"an orange tabby cat wearing round glasses, reading a book, watercolor illustration, close-up, warm window light --ar 4:3",
+   parts:["主體：orange tabby cat","細節：round glasses, reading","風格：watercolor illustration","構圖：close-up","光影：warm window light","參數：--ar 4:3"],
+   task:"用五零件結構寫一句提示詞生成一張圖，再故意拿掉「光影」零件重跑，比較氛圍差多少。"},
+  {title:"中英文對照牆",tool:"語言與負面提示",scene:"pagoda",pal:["#3d405b","#e07a5f","#23263d","#f2cc8f"],sun:[322,70,32],
+   learn:"多數模型以英文訓練，英文提示詞通常更精準；中文工具（即夢等）則可直接用中文。負面提示詞（negative prompt）是告訴 AI「不要什麼」：模糊、多手指、浮水印、低畫質。寫圖時正面說要什麼、負面說不要什麼，成功率立刻上升。",
+   prompt:"ancient pagoda in morning fog, ink painting style / negative: blurry, watermark, deformed, low quality",
+   parts:["正面：主體＋氛圍＋風格","負面：blurry, watermark","負面：deformed, low quality"],
+   task:"同一主題分別用中文與英文提示詞各跑一次，再各加一組負面提示詞，記錄哪種組合最穩定。"},
+  {title:"模板收藏櫃",tool:"提示詞模板庫",scene:"flower",pal:["#6d3b5e","#e8a2bf","#40223a","#fff0c9"],sun:[70,66,26],
+   learn:"專業工作者不每次從零寫，而是維護自己的模板庫：海報模板、角色模板、產品模板各一組，換主體就能產出系列圖。模板要記錄三件事：提示詞原文、用的工具與參數、效果截圖。累積二十組，你就有自己的風格資產。",
+   prompt:"[主體], [風格] illustration, [色票] palette, [構圖], soft studio light --ar 3:4",
+   parts:["可換：主體","固定：風格與色票","固定：構圖與光影"],
+   task:"把你最滿意的一張圖的提示詞拆成模板（挖空主體），用它再生成兩個不同主體，檢查風格是否一致。"}
+ ]},
+{id:"r3",no:"03",name:"風格與構圖廳",en:"STYLE & COMPOSITION",wall:"#e6d9e8",tag:"同一主題，百種畫法",desc:"風格決定氣質，構圖決定視線。這間展廳用同一批主題示範：換風格、換鏡頭、換光影，畫面就完全是另一件作品。",
+ works:[
+  {title:"風格光譜",tool:"藝術風格控制",scene:"whale",pal:["#144552","#4fa3a5","#0b2c36","#ffe9a8"],sun:[330,64,28],
+   learn:"風格詞是提示詞裡槓桿最大的一個詞：photorealistic（寫實）、flat illustration（扁平插畫）、watercolor（水彩）、pixel art（像素）、3D render（3D 渲染）、ink painting（水墨）。訣竅是風格詞要具體到媒材與年代，例如「1980s anime cel」比「anime」穩定得多。",
+   prompt:"a whale swimming through clouds, 1980s anime cel style, pastel sky",
+   parts:["主體：whale in clouds","風格：1980s anime cel","氛圍：pastel sky"],
+   task:"選一個主體，用五種風格詞各生成一張，排成一列，寫下每種風格最適合用在哪種場合。"},
+  {title:"鏡頭語言",tool:"構圖與取景",scene:"boat",pal:["#7a3b2e","#e9a05b","#47221a","#ffe3ae"],sun:[76,70,34],
+   learn:"把電影的鏡頭語言借來用：extreme close-up 特寫、wide shot 廣角全景、bird's-eye view 俯瞰、low angle 低角度仰拍、shallow depth of field 淺景深。構圖詞放提示詞前段效果最好；想要主體突出，就同時寫構圖＋景深。",
+   prompt:"a small fishing boat, bird's-eye view, turquoise sea, minimalist composition",
+   parts:["構圖：bird's-eye view","色彩：turquoise sea","留白：minimalist composition"],
+   task:"同一主體用特寫、廣角、俯瞰各跑一張，觀察主體在畫面中的占比與情緒變化。"},
+  {title:"光影與色票",tool:"色彩氛圍",scene:"mountain",pal:["#2d3142","#ef8354","#1a1d2b","#ffd9a0"],sun:[205,86,40],
+   learn:"光影詞決定情緒：golden hour 黃金時刻溫暖、moonlight 月光靜謐、neon glow 霓虹未來感、overcast soft light 陰天柔光。進階做法是指定色票：把三到五個顏色寫進提示詞（deep navy, vermilion, cream），系列作品的色彩就會統一。",
+   prompt:"mountain ridge at golden hour, deep navy and vermilion palette, layered silhouettes",
+   parts:["光影：golden hour","色票：navy + vermilion","層次：layered silhouettes"],
+   task:"為你的專題選三個顏色當色票，寫進三句不同主題的提示詞，檢查三張圖放一起是否像同一系列。"}
+ ]},
+{id:"r4",no:"04",name:"進階控制室",en:"ADVANCED CONTROL",wall:"#d9e2ec",tag:"從抽卡到精準控制",desc:"只靠文字是「抽卡」，進階工具讓你「指定」。圖生圖、局部重繪、擴圖、姿勢控制、角色一致性——這間展廳把控制權交回你手上。",
+ works:[
+  {title:"局部重繪手術台",tool:"Inpainting / Outpainting",scene:"robot",pal:["#243b53","#62b6cb","#14242f","#ffe9a8"],sun:[66,62,26],
+   learn:"Inpainting（局部重繪）是圈選一塊區域只重畫那裡：換表情、修手、換衣服都靠它。Outpainting（擴圖）是往畫布外延伸：直圖變橫圖、補背景。兩者的共同心法：一次只改一小塊，改完再改下一塊，不要一次全改。",
+   prompt:"圈選區域後輸入：wearing a red scarf, same lighting as original",
+   parts:["圈選：只改目標區域","描述：新內容","提醒：same lighting 保持一致"],
+   task:"拿一張舊圖，用局部重繪只換一個元素（例如帽子顏色），其餘不動，比較前後差異。"},
+  {title:"姿勢木偶",tool:"ControlNet 骨架控制",scene:"bird",pal:["#4a3b63","#9d8bd0","#2c2340","#ffe9a8"],sun:[330,68,28],
+   learn:"ControlNet 讓你用一張「控制圖」指定構圖：骨架圖控制姿勢、線稿控制輪廓、深度圖控制遠近。文字說畫什麼，控制圖說畫在哪。做分鏡、角色動作、建築角度時，這是把 AI 從隨機變可靠的關鍵工具（Stable Diffusion 生態最完整）。",
+   prompt:"控制圖：openpose 骨架 ＋ 文字：a dancer in flowing dress, stage light",
+   parts:["控制：openpose 骨架圖","文字：主體與服裝","文字：舞台光影"],
+   task:"找一張人物照片抽出骨架（或用線上 openpose 工具），用同一骨架生成兩個不同角色，確認姿勢一致。"},
+  {title:"角色一致性與 LoRA",tool:"角色固定 / 風格訓練",scene:"astronaut",pal:["#1b263b","#778da9","#0e1626","#ffe9a8"],sun:[72,64,24],
+   learn:"要讓同一個角色出現在十張圖裡，方法由輕到重：固定 seed＋詳細外貌描述、用角色參考圖（--cref 等功能）、或訓練 LoRA——用十到三十張圖教模型一個專屬風格或角色。LoRA 不用懂程式，重點在訓練圖品質一致、標籤寫得準。",
+   prompt:"same character: short silver hair, amber eyes, teal jacket --cref [角色圖]",
+   parts:["外貌錨點：髮色、瞳色、服裝","參考圖：--cref","進階：LoRA 訓練"],
+   task:"設計一個角色的外貌錨點清單（五項固定特徵），生成三個不同場景，檢查角色是否認得出來。"}
+ ]},
+{id:"r5",no:"05",name:"應用實作坊",en:"APPLIED STUDIO",wall:"#f0dfd2",tag:"把圖用在真實工作上",desc:"學繪圖是為了產出。這間展廳示範三種最常見的交付：海報與品牌視覺、角色與繪本、產品與空間概念圖——以及共同的後製流程。",
+ works:[
+  {title:"海報生產線",tool:"海報與品牌視覺",scene:"city",pal:["#8c2f39","#e07a5f","#4d1a20","#ffe9a8"],sun:[322,66,30],
+   learn:"AI 做海報的正確分工：AI 生主視覺與背景，文字排版交給設計工具（AI 生中文字仍不可靠）。提示詞裡先預留留白：negative space at top for title，之後標題才有地方放。品牌視覺則先定色票與風格模板，再批量產出系列圖。",
+   prompt:"music festival key visual, city skyline at sunset, bold flat illustration, negative space at top for title --ar 3:4",
+   parts:["用途：key visual","留白：negative space at top","比例：--ar 3:4 直式海報"],
+   task:"生一張活動主視覺（記得留標題區），再用簡報或設計工具疊上標題文字，完成一張真海報。"},
+  {title:"繪本分鏡牆",tool:"角色設計與繪本",scene:"cat",pal:["#386641","#a7c957","#1e3a24","#fff3b0"],sun:[70,62,28],
+   learn:"繪本與角色設計的關鍵是「一致性＋表情表」：先定角色錨點與色票，生一張表情／動作設定表，之後每頁都引用同一組描述。分鏡先用文字列好每頁畫面，再逐頁生成，效率比邊想邊生高得多。",
+   prompt:"storybook illustration, same orange cat character, exploring a forest, soft gouache, warm palette",
+   parts:["媒材：soft gouache","一致性：same character","色票：warm palette"],
+   task:"寫一個四頁小故事的分鏡表（每頁一句畫面描述），用同一角色描述生成四張圖。"},
+  {title:"概念圖與後製",tool:"產品 / 空間 / 修圖流程",scene:"mountain",pal:["#335c67","#9db4a0","#1d363d","#ffe9a8"],sun:[330,70,28],
+   learn:"產品概念圖與室內示意是 AI 的強項：快速出十個方向，挑一個再精修。後製流程固定四步：挑圖（構圖對的）→ 局部重繪修瑕疵 → 放大（upscale）補細節 → 進設計工具調色排版。記住：AI 圖是素材，成品在後製完成。",
+   prompt:"minimalist ceramic teapot product concept, studio lighting, plain background, three-quarter view",
+   parts:["主體：product concept","光線：studio lighting","角度：three-quarter view"],
+   task:"生三個產品概念方向，挑一個走完後製四步，輸出成一張可以提案的圖。"}
+ ]},
+{id:"r6",no:"06",name:"專題展覽廳",en:"CAPSTONE EXHIBITION",wall:"#e3e0d5",tag:"你的作品上牆",desc:"最後一間展廳留給你。把前五間學到的組成一件完整專題：一個主題、一套風格、一組系列作品，和一份說得清創作過程的作品集。",
+ works:[
+  {title:"系列作品牆",tool:"個人風格系列",scene:"whale",pal:["#5f0f40","#fb8b24","#330a24","#ffe9a8"],sun:[76,66,30],
+   learn:"系列感來自三個固定：固定色票、固定風格詞、固定構圖習慣；變化只放在主體與場景。先寫一份「風格聖經」：色票三色、風格詞一句、比例一種，之後每張圖都套用，八到十二張就是一組能展的系列。",
+   prompt:"[主題變化], deep plum and amber palette, flat illustration, centered composition --ar 4:5",
+   parts:["固定：色票","固定：風格與構圖","變化：每張的主體"],
+   task:"寫下你的風格聖經（色票＋風格詞＋比例），用它生成系列的前三張。"},
+  {title:"展覽與作品集",tool:"策展與呈現",scene:"pagoda",pal:["#22223b","#9a8c98","#141422","#f2e9e4"],sun:[322,64,26],
+   learn:"作品集不是把圖貼滿，而是策展：挑最強的八到十二張、排順序講故事、每張附一句創作說明與提示詞摘要。實體展覽想好尺寸與材質，線上展覽想好封面與動線。能說清「為什麼這樣畫」，作品就從生成變創作。",
+   prompt:"作品說明範例：主題／工具／提示詞摘要／後製步驟，各一句",
+   parts:["挑選：只留最強的","敘事：順序講故事","說明：過程透明"],
+   task:"從你至今的圖挑三張排順序，各寫一句創作說明，檢查三句連起來是否是一個故事。"},
+  {title:"畢業作品",tool:"專題發表",scene:"astronaut",pal:["#3a506b","#f4d35e","#1d2a3a","#fff3b0"],sun:[205,74,36],
+   learn:"專題發表檢查四件事：主題是否一句話說得清、系列是否看得出統一風格、過程是否留檔（提示詞、工具、後製）、授權與標示是否交代。做到這四點，你的 AI 繪圖就從「玩工具」升級成「做作品」。",
+   prompt:"專題一句話：我用 [風格] 畫了 [主題]，共 [張數] 張，探討 [想法]",
+   parts:["主題：一句話","風格：看得出統一","過程：完整留檔"],
+   task:"寫下你的專題一句話，貼在作品集第一頁；說不清，就先改主題再繼續生圖。"}
+ ]}
+];
+
+var viewed={}, uid=0;
+function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},2600)}
+function copyText(txt,msg){
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){toast(msg||'已複製')},function(){fallback()})}else fallback();
+  function fallback(){var ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast(msg||'已複製')}catch(e){toast('複製失敗，請長按選取')}ta.remove()}
+}
+function roomDone(r){return r.works.every(function(w,i){return viewed[r.id+'-'+i]})}
+function totalViewed(){return Object.keys(viewed).length}
+
+/* plan + nav */
+var plan=document.getElementById('planGrid'),nav=document.getElementById('navBar');
+ROOMS.forEach(function(r){
+  var b=document.createElement('button');b.className='plan-room';b.id='plan-'+r.id;
+  b.innerHTML='<span class="stampdot">章</span><span class="no">ROOM '+r.no+'</span><b>'+r.name+'</b><small>'+r.desc.slice(0,42)+'…</small>';
+  b.onclick=function(){document.getElementById(r.id).scrollIntoView({behavior:'smooth'})};
+  plan.appendChild(b);
+  var a=document.createElement('a');a.href='#'+r.id;a.textContent=r.no+' '+r.name;nav.appendChild(a);
+});
+var pass=document.createElement('span');pass.className='passport';pass.id='passport';pass.textContent='導覽章 0 / 6';nav.appendChild(pass);
+
+/* rooms */
+var main=document.getElementById('rooms');
+ROOMS.forEach(function(r,ri){
+  var sec=document.createElement('section');sec.className='room';sec.id=r.id;
+  var frames=r.works.map(function(w,i){
+    return '<div class="frame-wrap" id="fw-'+r.id+'-'+i+'"><div class="spot"></div>'
+    +'<button class="frame" data-room="'+ri+'" data-work="'+i+'" aria-label="查看作品：'+w.title+'"><span class="seen">已看過 ✓</span><span class="mat" style="display:block">'+art(w,uid++)+'</span></button>'
+    +'<div class="label"><b>《'+w.title+'》</b><small>'+w.tool+' · 點畫作看解說與練習</small></div></div>';
+  }).join('');
+  sec.innerHTML='<div class="room-head"><div class="room-no">'+r.no+'</div><div><h2>'+r.name+'</h2><p>'+r.desc+'</p></div><span class="room-tag">'+r.en+' · '+r.tag+'</span></div>'
+  +'<div class="wall" style="background:'+r.wall+'"><div class="gallery">'+frames+'</div></div>'
+  +'<div class="exhibit" id="ex-'+r.id+'"></div>';
+  main.appendChild(sec);
+});
+document.querySelectorAll('.frame').forEach(function(f){
+  f.onclick=function(){openWork(+f.dataset.room,+f.dataset.work)};
+});
+
+/* modal */
+var overlay=document.getElementById('overlay'),sheet=document.getElementById('sheet');
+function openWork(ri,wi){
+  var r=ROOMS[ri],w=r.works[wi],key=r.id+'-'+wi;
+  viewed[key]=true;
+  document.getElementById('fw-'+key).classList.add('viewed');
+  sheet.innerHTML='<button class="close" id="closeBtn" aria-label="關閉">✕</button>'
+  +'<div class="eyebrow" style="text-align:left">ROOM '+r.no+' · '+r.name+'</div>'
+  +'<div class="sheet-grid"><div><div class="frame" style="cursor:default"><span class="mat" style="display:block">'+art(w,uid++)+'</span></div>'
+  +'<div class="label"><b>《'+w.title+'》</b><small>'+w.tool+'</small></div></div>'
+  +'<div><h3>'+w.title+'</h3><div class="meta">'+w.tool+'</div>'
+  +'<h4>導覽解說</h4><p>'+w.learn+'</p>'
+  +'<h4>提示詞範例</h4><div class="prompt-out">'+w.prompt+'</div>'
+  +'<h4>拆解</h4><div class="chips">'+w.parts.map(function(p){return '<span class="chip">'+p+'</span>'}).join('')+'</div>'
+  +'<h4>動手練習</h4><div class="task">'+w.task+'</div>'
+  +'<div class="row"><button class="btn" id="copyPrompt">複製提示詞</button>'
+  +(wi<2?'<button class="btn ghost" id="nextWork">下一件作品 →</button>':'<button class="btn ghost" id="nextWork">回到展間</button>')
+  +'</div></div></div>';
+  overlay.classList.add('open');document.body.style.overflow='hidden';
+  document.getElementById('closeBtn').onclick=closeSheet;
+  document.getElementById('copyPrompt').onclick=function(){copyText(w.prompt,'提示詞已複製，貼到繪圖工具試試')};
+  document.getElementById('nextWork').onclick=function(){ if(wi<2)openWork(ri,wi+1); else {closeSheet();document.getElementById('ex-'+r.id).scrollIntoView({behavior:'smooth'})} };
+  refreshStamps(r);
+}
+function closeSheet(){overlay.classList.remove('open');document.body.style.overflow=''}
+overlay.addEventListener('click',function(e){if(e.target===overlay)closeSheet()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeSheet()});
+
+/* stamps */
+var stampsEl=document.getElementById('stamps');
+ROOMS.forEach(function(r){
+  var s=document.createElement('div');s.className='stamp';s.id='stamp-'+r.id;
+  s.innerHTML=r.no+'<br>'+r.name;stampsEl.appendChild(s);
+});
+function refreshStamps(justRoom){
+  var done=0;
+  ROOMS.forEach(function(r){
+    var d=roomDone(r);if(d)done++;
+    document.getElementById('stamp-'+r.id).classList.toggle('got',d);
+    document.getElementById('plan-'+r.id).classList.toggle('done',d);
+  });
+  pass.textContent='導覽章 '+done+' / 6 · 作品 '+totalViewed()+' / 18';
+  if(justRoom&&roomDone(justRoom))toast('「'+justRoom.name+'」導覽章蓋好了！（'+done+' / 6）');
+  if(done===6)document.getElementById('finaleText').textContent='六枚導覽章集滿，恭喜完成全館導覽！你已走完基礎、提示詞、風格、進階控制、應用與專題——接下來，把你的系列作品掛上最後一間展廳的牆。';
+}
+refreshStamps(null);
+document.getElementById('copyPlanBtn').onclick=function(){
+  var lines=ROOMS.map(function(r){
+    var seen=r.works.filter(function(w,i){return viewed[r.id+'-'+i]}).length;
+    return (roomDone(r)?'✓':'○')+' '+r.no+' '+r.name+'（'+seen+'/3 件作品）';
+  });
+  copyText('AI繪圖實務 · 參觀紀錄\n'+lines.join('\n')+'\n導覽章：'+ROOMS.filter(roomDone).length+' / 6','參觀紀錄已複製');
+};
+
+/* ---------- interactive exhibits ---------- */
+function chipGroup(el,options,initial,onPick){
+  var cur=initial;
+  options.forEach(function(o){
+    var c=document.createElement('button');c.className='chip'+(o===cur?' on':'');c.textContent=o;
+    c.onclick=function(){cur=o;el.querySelectorAll('.chip').forEach(function(x){x.classList.toggle('on',x.textContent===o)});onPick(o)};
+    el.appendChild(c);
+  });
+  return function(){return cur};
+}
+
+/* Room 1: diffusion slider + tool table */
+(function(){
+  var ex=document.getElementById('ex-r1');
+  ex.innerHTML='<h3>互動展品 <span>· 擴散顯影機</span></h3><p>拖動滑桿，示意擴散模型從隨機雜訊一步步去噪、圖像逐漸顯影的過程。步數越多越清晰，但太多了反而僵硬——這就是參數 steps 要調的原因。</p>'
+  +'<div class="demo-canvas" id="diffCanvas"></div><input type="range" id="diffRange" min="0" max="100" value="0" aria-label="去噪進度">'
+  +'<div class="steps"><span>純雜訊</span><span>輪廓浮現</span><span>色彩定位</span><span>細節生成</span><span>完成</span></div>'
+  +'<h3 style="margin-top:28px">工具對照表</h3><table><thead><tr><th>工具</th><th>強項</th><th>適合誰</th><th>注意</th></tr></thead><tbody>'
+  +'<tr><td data-k="工具"><b>Midjourney</b></td><td data-k="強項">美感與風格一致性</td><td data-k="適合">概念圖、氛圍圖、品牌視覺</td><td data-k="注意">付費訂閱；精準控制較弱</td></tr>'
+  +'<tr><td data-k="工具"><b>DALL·E / ChatGPT 圖片</b></td><td data-k="強項">語意理解、對話式改圖</td><td data-k="適合">快速示意、教學圖、改圖</td><td data-k="注意">風格變化較少</td></tr>'
+  +'<tr><td data-k="工具"><b>Stable Diffusion</b></td><td data-k="強項">開源、ControlNet、LoRA</td><td data-k="適合">要精準控制與自訂風格</td><td data-k="注意">需學安裝與參數</td></tr>'
+  +'<tr><td data-k="工具"><b>即夢 / Leonardo</b></td><td data-k="強項">中文提示、角色一致性</td><td data-k="適合">中文使用者、角色系列</td><td data-k="注意">免費額度與授權條款</td></tr>'
+  +'</tbody></table>';
+  var w=ROOMS[0].works[0],box=document.getElementById('diffCanvas');
+  function render(v){
+    var blur=(100-v)/100*14,noise=(100-v)/100;
+    var dots='';var seed=7;
+    for(var i=0;i<1400;i++){seed=(seed*16807)%2147483647;var x=seed%410;seed=(seed*16807)%2147483647;var y=seed%300;seed=(seed*16807)%2147483647;var g=seed%255;
+      dots+='<rect x="'+x+'" y="'+y+'" width="9" height="9" fill="rgb('+g+','+g+','+g+')"/>';}
+    box.innerHTML='<svg viewBox="0 0 410 300"><defs><filter id="db"><feGaussianBlur stdDeviation="'+blur.toFixed(1)+'"/></filter></defs>'
+    +'<g filter="url(#db)" opacity="'+Math.min(1,v/55).toFixed(2)+'">'+art(w,900).replace(/<svg[^>]*>|<\/svg>/g,'')+'</g>'
+    +'<g opacity="'+noise.toFixed(2)+'">'+dots+'</g></svg>';
+  }
+  render(0);
+  document.getElementById('diffRange').addEventListener('input',function(e){render(+e.target.value)});
+})();
+
+/* Room 2: prompt builder */
+(function(){
+  var ex=document.getElementById('ex-r2');
+  ex.innerHTML='<h3>互動展品 <span>· 提示詞組裝台</span></h3><p>依序點選五個零件，即時組裝一句可直接貼上繪圖工具的英文提示詞。注意順序：主體永遠在最前面。</p><div id="pbGroups"></div>'
+  +'<div class="prompt-out" id="pbOut"></div><div class="row"><button class="btn" id="pbCopy">複製這句提示詞</button><button class="btn ghost" id="pbRandom">隨機組裝</button></div>';
+  var groups=[
+    ['主體 Subject',['an orange tabby cat','a lighthouse keeper','a floating island','a street food stall at night','a paper crane']],
+    ['細節 Details',['wearing round glasses','holding a lantern','covered in cherry blossoms','steam rising from bowls','glowing softly']],
+    ['風格 Style',['watercolor illustration','flat vector illustration','1980s anime cel style','photorealistic','ink painting style']],
+    ['構圖 Composition',['close-up','wide shot','bird\'s-eye view','low angle view','centered composition']],
+    ['光影 Light',['warm window light','golden hour glow','moonlight','neon glow','soft overcast light']]
+  ];
+  var picks=groups.map(function(g){return g[1][0]});
+  var wrap=document.getElementById('pbGroups');
+  function out(){document.getElementById('pbOut').textContent=picks.join(', ')+' --ar 4:3'}
+  groups.forEach(function(g,gi){
+    var lab=document.createElement('p');lab.innerHTML='<b>'+g[0]+'</b>';lab.style.margin='14px 0 0';wrap.appendChild(lab);
+    var row=document.createElement('div');row.className='chips';wrap.appendChild(row);
+    chipGroup(row,g[1],picks[gi],function(o){picks[gi]=o;out()});
+  });
+  out();
+  document.getElementById('pbCopy').onclick=function(){copyText(document.getElementById('pbOut').textContent,'提示詞已複製')};
+  document.getElementById('pbRandom').onclick=function(){
+    groups.forEach(function(g,gi){picks[gi]=g[1][Math.floor(Math.random()*g[1].length)]});
+    wrap.querySelectorAll('.chips').forEach(function(row,gi){
+      row.querySelectorAll('.chip').forEach(function(c){c.classList.toggle('on',c.textContent===picks[gi])});
+    });out();toast('隨機組裝完成，試著唸唸看畫面');
+  };
+})();
+
+/* Room 3: style switcher */
+(function(){
+  var ex=document.getElementById('ex-r3');
+  ex.innerHTML='<h3>互動展品 <span>· 同一主題換風格</span></h3><p>同樣是「雲海中的鯨魚」，只換風格詞與色票，氣質完全不同。點選風格，看色票與提示詞如何一起變（畫面為風格示意，實際生成效果以工具為準）。</p>'
+  +'<div class="chips" id="styleChips"></div><div class="demo-canvas" id="styleCanvas"></div>'
+  +'<div class="prompt-out" id="stylePrompt" style="margin-top:14px"></div>'
+  +'<div class="row"><button class="btn" id="styleCopy">複製此風格提示詞</button></div>';
+  var styles=[
+    {name:'寫實攝影',pal:['#7fb3d5','#d6eaf8','#2e5a7b','#fff7d6'],kw:'photorealistic, 85mm lens, natural light'},
+    {name:'扁平插畫',pal:['#f7dc6f','#f5b041','#7d3c0a','#fff3b0'],kw:'flat vector illustration, bold shapes, minimal shading'},
+    {name:'水彩',pal:['#a9cce3','#f5cba7','#5d7a8a','#fff0c9'],kw:'loose watercolor, visible paper texture, soft edges'},
+    {name:'像素藝術',pal:['#1a1a40','#4a4a8a','#0d0d26','#ffe9a8'],kw:'pixel art, 16-bit game style, limited palette'},
+    {name:'水墨',pal:['#e8e4d8','#c9c2ae','#2b2b2b','#c8402a'],kw:'ink painting style, generous negative space, monochrome with one red accent'},
+    {name:'3D 渲染',pal:['#6c3483','#e8a2bf','#3d1d4d','#ffe9a8'],kw:'3D render, soft studio lighting, clay material'}
+  ];
+  var base=ROOMS[2].works[0],cur=styles[1];
+  function render(s){
+    cur=s;var w={title:'雲海中的鯨魚',scene:'whale',pal:s.pal,sun:[330,64,28]};
+    document.getElementById('styleCanvas').innerHTML=art(w,910);
+    document.getElementById('stylePrompt').textContent='a whale swimming through clouds, '+s.kw;
+  }
+  chipGroup(document.getElementById('styleChips'),styles.map(function(s){return s.name}),styles[1].name,function(name){
+    render(styles.filter(function(s){return s.name===name})[0]);
+  });
+  render(styles[1]);
+  document.getElementById('styleCopy').onclick=function(){copyText(document.getElementById('stylePrompt').textContent,'風格提示詞已複製')};
+})();
+
+/* Room 4: control modes */
+(function(){
+  var ex=document.getElementById('ex-r4');
+  ex.innerHTML='<h3>互動展品 <span>· 控制模式切換</span></h3><p>同一張圖，三種進階控制。切換模式，看每種控制「改哪裡、不改哪裡」。</p>'
+  +'<div class="chips" id="ctrlChips"></div><div class="demo-canvas" id="ctrlCanvas"></div><p id="ctrlText"></p>';
+  var modes=[
+    {name:'原圖',desc:'原圖：一隻機器人在夜空下。接下來三種控制，都從這張出發。',svg:function(w){return art(w,920)}},
+    {name:'局部重繪 Inpaint',desc:'圈選頭部區域，只重畫那一塊——例如換上派對帽。圈外像素完全不動，所以背景與身體保持一致。',svg:function(w){
+      return '<svg viewBox="0 0 410 300">'+art(w,921).replace(/<svg[^>]*>|<\/svg>/g,'')
+      +'<rect x="138" y="66" width="134" height="158" fill="none" stroke="#c8402a" stroke-width="4" stroke-dasharray="10 7"/>'
+      +'<path d="M205 44 L238 112 L172 112 Z" fill="#c8402a"/><circle cx="205" cy="42" r="11" fill="#f4d35e"/></svg>';}},
+    {name:'擴圖 Outpaint',desc:'往畫布左右延伸，AI 依原圖風格補出新背景。直圖變橫圖、補天空與地面都靠它，一次擴一邊最穩。',svg:function(w){
+      return '<svg viewBox="0 0 410 300"><rect width="410" height="300" fill="#10182b"/>'
+      +'<g opacity=".55"><circle cx="46" cy="60" r="3" fill="#ffe9a8"/><circle cx="90" cy="150" r="3" fill="#ffe9a8"/><circle cx="364" cy="80" r="3" fill="#ffe9a8"/><circle cx="330" cy="190" r="3" fill="#ffe9a8"/></g>'
+      +'<g transform="translate(105,0) scale(0.49,1)">'+art(w,922).replace(/<svg[^>]*>|<\/svg>/g,'')+'</g>'
+      +'<rect x="105" y="2" width="200" height="296" fill="none" stroke="#f4d35e" stroke-width="3" stroke-dasharray="9 7"/>'
+      +'<text x="52" y="282" fill="#f4d35e" font-size="15" font-weight="700">AI 補</text><text x="336" y="282" fill="#f4d35e" font-size="15" font-weight="700">AI 補</text></svg>';}},
+    {name:'骨架控制 ControlNet',desc:'先給骨架圖指定姿勢，再用文字決定角色外觀。姿勢鎖定、外觀自由——分鏡與連續動作的關鍵。',svg:function(w){
+      return '<svg viewBox="0 0 410 300"><rect width="410" height="300" fill="#171a22"/>'
+      +'<g stroke="#7ee0a3" stroke-width="5" stroke-linecap="round"><circle cx="205" cy="78" r="24" fill="none"/><path d="M205 102 L205 178 M205 122 L140 168 M205 122 L276 92 M205 178 L158 258 M205 178 L254 254"/></g>'
+      +'<g fill="#f4d35e"><circle cx="205" cy="78" r="7"/><circle cx="205" cy="122" r="7"/><circle cx="140" cy="168" r="7"/><circle cx="276" cy="92" r="7"/><circle cx="205" cy="178" r="7"/><circle cx="158" cy="258" r="7"/><circle cx="254" cy="254" r="7"/></g></svg>';}}
+  ];
+  var base=ROOMS[3].works[0];
+  function render(m){document.getElementById('ctrlCanvas').innerHTML=m.svg(base);document.getElementById('ctrlText').textContent=m.desc}
+  chipGroup(document.getElementById('ctrlChips'),modes.map(function(m){return m.name}),modes[0].name,function(name){
+    render(modes.filter(function(m){return m.name===name})[0]);
+  });
+  render(modes[0]);
+})();
+
+/* Room 5: application templates */
+(function(){
+  var ex=document.getElementById('ex-r5');
+  ex.innerHTML='<h3>互動展品 <span>· 應用模板挑選</span></h3><p>選一個交付類型，拿到可直接套用的提示詞模板與後製提醒。把方括號換成你的主題就能用。</p>'
+  +'<div class="chips" id="appChips"></div><div class="prompt-out" id="appPrompt"></div><p id="appTip"></p>'
+  +'<div class="row"><button class="btn" id="appCopy">複製模板</button></div>';
+  var apps=[
+    {name:'活動海報',tpl:'[活動主題] key visual, [主視覺元素], bold flat illustration, [色票] palette, negative space at top for title --ar 3:4',tip:'後製提醒：標題文字用設計工具疊，不要讓 AI 生中文字；先確認留白區夠放標題。'},
+    {name:'角色設定',tpl:'character design sheet, [角色外貌錨點], front view and side view, expression chart, plain background, [風格] style',tip:'後製提醒：設定表定稿後，之後每張圖都引用同一組外貌錨點，角色才不會變臉。'},
+    {name:'繪本內頁',tpl:'storybook illustration, same [角色] character, [這一頁的場景], soft gouache, warm palette, gentle light --ar 4:3',tip:'後製提醒：先列分鏡表再逐頁生成；每頁比例與色票固定，翻頁才連貫。'},
+    {name:'產品概念',tpl:'[產品] product concept, [材質與顏色], studio lighting, plain background, three-quarter view, photorealistic',tip:'後製提醒：一次出多個方向挑一，再局部重繪修細節、放大補解析度。'},
+    {name:'空間示意',tpl:'[空間類型] interior concept, [風格] style, natural window light, wide angle, architectural visualization',tip:'後製提醒：示意圖要標明「概念示意」，尺寸與施工仍以圖面為準。'},
+    {name:'社群貼文圖',tpl:'[主題] illustration, eye-catching composition, [色票] palette, space for text at bottom --ar 1:1',tip:'後製提醒：方形 1:1 或直式 4:5 占版面最大；文字一樣後疊。'}
+  ];
+  var cur=apps[0];
+  function render(a){cur=a;document.getElementById('appPrompt').textContent=a.tpl;document.getElementById('appTip').textContent=a.tip}
+  chipGroup(document.getElementById('appChips'),apps.map(function(a){return a.name}),apps[0].name,function(name){
+    render(apps.filter(function(a){return a.name===name})[0]);
+  });
+  render(apps[0]);
+  document.getElementById('appCopy').onclick=function(){copyText(cur.tpl,'模板已複製，把方括號換成你的主題')};
+})();
+
+/* Room 6: capstone planner */
+(function(){
+  var ex=document.getElementById('ex-r6');
+  ex.innerHTML='<h3>互動展品 <span>· 專題企劃台</span></h3><p>填三格，產生你的專題企劃摘要與風格聖經提示詞，複製下來貼到筆記或作品集第一頁。</p>'
+  +'<div class="row"><label>主題 <input type="text" id="capTheme" value="台灣夜市的夜晚" size="16"></label>'
+  +'<label>風格 <select id="capStyle"><option>flat illustration</option><option>watercolor illustration</option><option>ink painting style</option><option>1980s anime cel style</option><option>photorealistic</option></select></label>'
+  +'<label>張數 <select id="capCount"><option>8</option><option selected>10</option><option>12</option></select></label></div>'
+  +'<div class="prompt-out" id="capOut" style="margin-top:16px;white-space:pre-wrap"></div>'
+  +'<div class="row"><button class="btn" id="capCopy">複製企劃摘要</button></div>'
+  +'<h3 style="margin-top:28px">發表前檢查清單</h3><ul class="checklist">'
+  +'<li>主題一句話說得清：我用什麼風格、畫什麼、探討什麼。</li>'
+  +'<li>系列看得出統一：色票、風格詞、比例三固定。</li>'
+  +'<li>過程完整留檔：每張的提示詞、工具、後製步驟。</li>'
+  +'<li>授權與標示交代清楚：工具條款確認、AI 生成主動標示。</li>'
+  +'<li>只留最強的作品：寧可八張全好，不要十二張參差。</li></ul>';
+  function render(){
+    var t=document.getElementById('capTheme').value||'（未填主題）';
+    var s=document.getElementById('capStyle').value,c=document.getElementById('capCount').value;
+    document.getElementById('capOut').textContent=
+      '專題一句話：我用 '+s+' 畫「'+t+'」，共 '+c+' 張系列作品。\n'
+      +'風格聖經提示詞：[每張主體], '+t+', '+s+', deep navy, vermilion and cream palette, centered composition --ar 4:5\n'
+      +'流程：定色票與風格詞 → 逐張生成 → 局部重繪修瑕疵 → 放大 → 排版與作品說明 → 標示 AI 生成與工具。';
+  }
+  ['capTheme','capStyle','capCount'].forEach(function(id){
+    document.getElementById(id).addEventListener('input',render);
+    document.getElementById(id).addEventListener('change',render);
+  });
+  render();
+  document.getElementById('capCopy').onclick=function(){copyText(document.getElementById('capOut').textContent,'專題企劃已複製')};
+})();
+</script>
+</body>
+</html>
